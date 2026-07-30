@@ -63,7 +63,7 @@ INCLUDE_KEYWORDS = [
 EXCLUDE_KEYWORDS = ["senior", "staff", "principal", "director", "manager", "intern"]
 
 # Location filter (substring match, case-insensitive). Empty list = allow all.
-LOCATIONS = ["san francisco", "south san francisco", "bay area", "remote", "palo alto"]
+LOCATIONS = ["san francisco", "south san francisco", "bay area", "remote", "palo alto", "seattle"]
 
 # Companies to watch. ats is one of: greenhouse | lever | ashby
 COMPANIES = [

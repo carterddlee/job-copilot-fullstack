@@ -7,25 +7,38 @@
 import { useState } from "react";
 import { searchJobs, tailorForJob } from "./api";
 
+// The experience levels JSearch understands. value = what the API wants; label = shown.
+const EXPERIENCE_LEVELS = [
+  { value: "", label: "Any experience" },
+  { value: "no_experience", label: "No experience needed" },
+  { value: "under_3_years_experience", label: "Entry level (under 3 yrs)" },
+  { value: "more_than_3_years_experience", label: "Senior (3+ yrs)" },
+];
+
 export default function App() {
   // --- state: the pieces of data this screen cares about ---
-  const [prefs, setPrefs] = useState(
-    "new-grad forward-deployed or applied-AI roles in the Bay Area, no senior titles"
-  );
+  const [role, setRole] = useState("AI engineer");     // the search bar
+  const [location, setLocation] = useState("San Francisco");
+  const [experience, setExperience] = useState("");    // one of EXPERIENCE_LEVELS values
   const [jobs, setJobs] = useState([]);        // results from /search
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [question, setQuestion] = useState("What makes you a strong fit for this role?");
   const [tailored, setTailored] = useState(null); // { title, resume, answer } from /tailor
 
-  // --- when the user clicks "Find jobs": call the backend, store the results ---
+  // --- when the user clicks "Search": call the backend, store the results ---
   async function onSearch() {
     setLoading(true);
     setError("");
     setTailored(null);
     try {
-      const data = await searchJobs(prefs); // <-- the API call to the backend
-      setJobs(data.jobs || []);
+      const data = await searchJobs({ role, location, experience }); // API call to backend
+      if (data.error) {           // backend sent a clear, human message (e.g. missing key)
+        setError(data.error);
+        setJobs([]);
+      } else {
+        setJobs(data.jobs || []);
+      }
     } catch (e) {
       setError(String(e) + "  (is the backend running on :8000?)");
     } finally {
@@ -52,28 +65,57 @@ export default function App() {
     <div className="wrap">
       <h1>Job Co-Pilot</h1>
       <p className="sub">
-        Pulls jobs, scores fit, and tailors your material from your own facts. You review &amp; apply.
+        Search real, recent jobs by role, location, and experience. You review &amp; apply.
       </p>
 
-      <label>What jobs do you want?</label>
-      <textarea value={prefs} onChange={(e) => setPrefs(e.target.value)} rows={2} />
+      <label>Role</label>
+      <input
+        value={role}
+        onChange={(e) => setRole(e.target.value)}
+        placeholder="e.g. AI engineer"
+        onKeyDown={(e) => e.key === "Enter" && onSearch()}
+      />
+
+      <label>Location</label>
+      <input
+        value={location}
+        onChange={(e) => setLocation(e.target.value)}
+        placeholder="e.g. San Francisco (leave blank for anywhere)"
+        onKeyDown={(e) => e.key === "Enter" && onSearch()}
+      />
+
+      <label>Experience level</label>
+      <select value={experience} onChange={(e) => setExperience(e.target.value)}>
+        {EXPERIENCE_LEVELS.map((lvl) => (
+          <option key={lvl.value} value={lvl.value}>{lvl.label}</option>
+        ))}
+      </select>
+
       <button onClick={onSearch} disabled={loading}>
-        {loading ? "Working…" : "Find jobs"}
+        {loading ? "Searching…" : "Search"}
       </button>
 
       {error && <div className="error">{error}</div>}
+
+      {!loading && jobs.length > 0 && (
+        <p className="sub" style={{ marginTop: 16 }}>{jobs.length} jobs found</p>
+      )}
 
       {/* draw one card per job by mapping the jobs array to UI */}
       {jobs.map((job, i) => (
         <div className="card" key={i}>
           <div className="row">
-            <span className="score">{job.score}</span>
             <a href={job.url} target="_blank" rel="noreferrer">{job.title}</a>
             <span className="co">{job.company} · {job.location}</span>
           </div>
-          <div className="verdict">{job.verdict}</div>
-          <div className="meta"><b>Fits:</b> {(job.reasons || []).join(" | ")}</div>
-          <div className="meta"><b>Gaps:</b> {(job.gaps || []).join(" | ")}</div>
+          <div className="meta">
+            {job.employment_type ? job.employment_type.replace("_", " ") : ""}
+            {job.salary ? ` · ${job.salary}` : ""}
+            {job.posted ? ` · posted ${job.posted.slice(0, 10)}` : ""}
+          </div>
+          <div className="verdict">
+            {job.description ? job.description.slice(0, 280) + "…" : ""}
+          </div>
           <button className="ghost" onClick={() => onTailor(job)} disabled={loading}>
             Tailor my resume + answer
           </button>
