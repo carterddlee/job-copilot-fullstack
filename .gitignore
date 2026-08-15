@@ -5,6 +5,5 @@ __pycache__/
 *.pyc
 node_modules/
 dist/
-seen.json
 *.log
 backend/profile/facts.md

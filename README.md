@@ -34,6 +34,6 @@ Open the URL it prints (http://localhost:5173). Both must be running at the same
 3. Then "Tailor" on a result.
 
 ## Notes
-- Edit companies/filters in `backend/job_agent.py`; edit your material in `backend/profile/`.
+- Edit search/filter logic in `backend/job_search.py`; edit your material in `backend/profile/`.
 - `facts.md` is gitignored so personal data stays out of a public repo.
 - Confirm model names in `.env` against docs.claude.com.
