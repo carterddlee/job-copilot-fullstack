@@ -23,6 +23,7 @@ from dotenv import load_dotenv
 load_dotenv()                      # read ANTHROPIC_API_KEY + RAPIDAPI_KEY from .env
 
 import job_search                  # search real jobs by role/location/experience
+import job_eval                    # LLM pass/fail check of each job vs. the filters
 import tailor                      # your existing tailoring logic (still uses Anthropic)
 
 app = FastAPI(title="Job Co-Pilot API")
@@ -69,6 +70,7 @@ def root():
 def search(body: SearchBody):
     try:
         jobs = job_search.search(body.role, body.location, body.experience)
+        jobs = job_eval.evaluate_jobs(jobs, body.role, body.location, body.experience)
     except (RuntimeError, ValueError) as e:
         # Send a clear, human message back to the frontend instead of a raw 500.
         return {"count": 0, "jobs": [], "error": str(e)}

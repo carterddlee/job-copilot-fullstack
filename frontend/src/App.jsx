@@ -107,12 +107,28 @@ export default function App() {
           <div className="row">
             <a href={job.url} target="_blank" rel="noreferrer">{job.title}</a>
             <span className="co">{job.company} · {job.location}</span>
+            {job.pass !== undefined && (
+              <span
+                style={{
+                  marginLeft: "auto",
+                  fontWeight: 600,
+                  color: job.pass ? "#1a7f37" : "#cf222e",
+                }}
+              >
+                {job.pass ? "✅ Match" : "❌ No match"}
+              </span>
+            )}
           </div>
           <div className="meta">
             {job.employment_type ? job.employment_type.replace("_", " ") : ""}
             {job.salary ? ` · ${job.salary}` : ""}
             {job.posted ? ` · posted ${job.posted.slice(0, 10)}` : ""}
           </div>
+          {job.reason && (
+            <div className="meta" style={{ fontStyle: "italic" }}>
+              {job.pass ? "Why it matches: " : "Why not: "}{job.reason}
+            </div>
+          )}
           <div className="verdict">
             {job.description ? job.description.slice(0, 280) + "…" : ""}
           </div>
